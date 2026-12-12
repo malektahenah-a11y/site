@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مالك طحينه | AI Applications &amp; Interactive Solutions — تطبيقات الذكاء الاصطناعي</title>
+
+  <!-- خطوط Cairo للعربي و Poppins للإنجليزي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- مكتبة GSAP و ScrollTrigger عبر CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      --bg-canvas: #f6f7fb;
+      --bg-surface: #ffffff;
+      --bg-elevated: #eef1f8;
+      --text-primary: #111522;
+      --text-secondary: #49526a;
+      --text-muted: #6c7693;
+      --accent: #2453d4;
+      --accent-hover: #1b40a8;
+      --accent-soft: rgba(36, 83, 212, 0.1);
+      --border: #dfe5f2;
+      --shadow-sm: 0 6px 20px rgba(17, 21, 34, 0.05);
+      --shadow-md: 0 18px 44px rgba(17, 21, 34, 0.08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #0c101b;
+      --bg-surface: #141a2b;
+      --bg-elevated: #1c243b;
+      --text-primary: #f4f6fc;
+      --text-secondary: #b6c0db;
+      --text-muted: #828eae;
+      --accent: #5b85ff;
+      --accent-hover: #799dff;
+      --accent-soft: rgba(91, 133, 255, 0.14);
+      --border: #252f4c;
+      --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 22px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: "Poppins", "Cairo", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.75;
+      overflow-x: hidden;
+      transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out);
+    }
+
+    :lang(ar) {
+      font-family: "Cairo", "Poppins", system-ui, sans-serif;
+    }
+
+    .font-en {
+      font-family: "Poppins", "Cairo", sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* مؤشر الماوس المخصص */
+    @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      body.has-custom-cursor,
+      body.has-custom-cursor a,
+      body.has-custom-cursor button {
+        cursor: none;
+      }
+    }
+
+    .custom-cursor-dot,
+    .custom-cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.25s ease, width 0.25s var(--ease-out), height 0.25s var(--ease-out),
+        background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .custom-cursor-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent);
+    }
+
+    .custom-cursor-ring {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid var(--accent);
+      background-color: transparent;
+    }
+
+    .custom-cursor-ring.is-hovering {
+      width: 52px;
+      height: 52px;
+      background-color: var(--accent-soft);
+      border-color: var(--accent-hover);
+    }
+
+    @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+      .custom-cursor-dot,
+      .custom-cursor-ring {
+        display: none !important;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding-inline: clamp(18px, 4vw, 40px);
+    }
+
+    /* الشريط العلوي */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background-color: color-mix(in srgb, var(--bg-canvas) 84%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-theme {
+      height: 42px;
+      padding-inline: 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .btn-theme:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-elevated);
+    }
+
+    .btn-solid {
+      height: 42px;
+      padding-inline: 20px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.25s ease, transform 0.25s var(--ease-out);
+    }
+
+    .btn-solid:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      height: 38px;
+      padding-inline: 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background-color: transparent;
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    /* القسم الرئيسي Hero بأسلوب تحريري */
+    .hero-section {
+      padding-top: clamp(44px, 7vw, 84px);
+      padding-bottom: clamp(44px, 6vw, 72px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: clamp(28px, 4vw, 52px);
+      align-items: center;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .hero-headline {
+      font-size: clamp(2.1rem, 4.5vw, 3.55rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    .hero-headline .editorial-accent {
+      color: var(--accent);
+      display: block;
+      margin-top: 6px;
+    }
+
+    .hero-lead {
+      font-size: clamp(1rem, 1.35vw, 1.15rem);
+      color: var(--text-secondary);
+      max-width: 62ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .metric-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .metric-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .hero-visual-frame {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      box-shadow: var(--shadow-md);
+      aspect-ratio: 4 / 4.5;
+    }
+
+    .hero-visual-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-visual-caption {
+      position: absolute;
+      inset-inline: 16px;
+      bottom: 16px;
+      background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-visual-caption strong {
+      display: block;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+    }
+
+    /* شريط الفلاتر والعناوين التحريرية */
+    .archive-section {
+      padding-block: clamp(36px, 5vw, 64px);
+    }
+
+    .editorial-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .editorial-head h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .editorial-head p {
+      color: var(--text-secondary);
+      max-width: 56ch;
+      margin-top: 6px;
+      font-size: 0.98rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .filter-tab {
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      transition: all 0.22s var(--ease-out);
+    }
+
+    .filter-tab:hover,
+    .filter-tab[aria-pressed="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* شبكة بطاقات العناصر المستقلة */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .item-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s var(--ease-out);
+    }
+
+    .item-card:hover {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-3px);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-index {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .item-badge {
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .item-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.45;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .item-summary {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .item-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* بانر مرئي مجاني فاصل */
+    .editorial-band {
+      margin-block: clamp(32px, 5vw, 56px);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .editorial-band img {
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      max-height: 340px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .editorial-band-body {
+      padding: clamp(24px, 4vw, 40px);
+    }
+
+    .editorial-band-body h3 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .editorial-band-body p {
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    /* التذييل */
+    .site-footer {
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      padding-block: 32px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .editorial-band {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-visual-frame {
+        max-height: 360px;
+        aspect-ratio: auto;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .items-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-metrics {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="has-custom-cursor">
+
+  <!-- مؤشر الماوس المخصص -->
+  <div class="custom-cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="custom-cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">م</div>
+        <div>
+          <div class="brand-title">مالك طحينه</div>
+          <div class="brand-sub font-en">AI Applications &amp; Interactive Media</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <nav class="nav-links" aria-label="التنقل السريع">
+          <a href="#hero">الرئيسية</a>
+          <a href="#drive-items">عناصر المجلد</a>
+          <a href="#methodology">المنهجية</a>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="btn-theme" id="themeToggle" aria-label="تبديل الوضع الداكن والفاتح">
+            <span id="themeLabel">الوضع الداكن</span>
+          </button>
+          <a
+            href="https://drive.google.com/drive/folders/1Lue4u8zDixCOUub2C9ZNbtSDpTREWmXx?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-solid"
+          >
+            مجلد Drive
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- القسم الرئيسي Hero -->
+  <section id="hero" class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-kicker hero-stagger">
+          <span>AI Portfolio</span>
+          <span>•</span>
+          <span>تطبيقات الذكاء الاصطناعي والمحتوى التفاعلي</span>
+        </div>
+
+        <h1 class="hero-headline hero-stagger">
+          مالك طحينه
+          <span class="editorial-accent">تصميم وتطبيق حلول الذكاء الاصطناعي بوضوح</span>
+        </h1>
+
+        <p class="hero-lead hero-stagger">
+          معرض أعمال شخصي يجمع العروض التدريبية التفاعلية في الذكاء الاصطناعي، والألعاب والواجهات التعليمية المبنية بـ HTML، والصور والمخططات البصرية، ومقاطع الفيديو التطبيقية المتوفرة في مجلد الأعمال.
+        </p>
+
+        <div class="hero-cta-row hero-stagger">
+          <a href="#drive-items" class="btn-solid">استعراض عناصر المجلد</a>
+          <a
+            href="https://drive.google.com/drive/folders/1Lue4u8zDixCOUub2C9ZNbtSDpTREWmXx?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-theme"
+          >
+            فتح المجلد الكامل على Google Drive
+          </a>
+        </div>
+
+        <div class="hero-metrics hero-stagger">
+          <div class="metric-box">
+            <div class="metric-num font-en" id="totalItemsCount">18</div>
+            <div class="metric-label">عنصراً مستقلاً من المجلد</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-num font-en">3 PPTX</div>
+            <div class="metric-label">عروض تقديمية في الذكاء الاصطناعي</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-num font-en">4 HTML</div>
+            <div class="metric-label">تطبيقات وألعاب تفاعلية</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual-frame hero-stagger">
+        <img
+          src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1000&q=80"
+          alt="تصور بصري لتقنيات الذكاء الاصطناعي والأنظمة الذكية"
+          loading="eager"
+        />
+        <div class="hero-visual-caption">
+          <strong>تطبيقات الذكاء الاصطناعي والوسائط التفاعلية</strong>
+          <span>صورة مجانية من Unsplash — موظفة لإبراز الطابع التقني للمعرض</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم عناصر المجلد المستقلة -->
+  <main id="drive-items" class="archive-section">
+    <div class="container">
+      <div class="editorial-head">
+        <div>
+          <h2>عناصر مجلد الأعمال</h2>
+          <p>
+            كل ملف موجود في مجلد Google Drive المرفق معروض كعنصر مستقل مع شرح بسيط يوضّح طبيعته ومحتواه، ورابط مباشر لفتحه.
+          </p>
+        </div>
+        <a
+          href="https://drive.google.com/drive/folders/1Lue4u8zDixCOUub2C9ZNbtSDpTREWmXx?usp=drive_link"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost"
+        >
+          عرض جميع الملفات في Drive ←
+        </a>
+      </div>
+
+      <!-- أزرار التصفية -->
+      <div class="filter-tabs" role="group" aria-label="تصفية عناصر المجلد حسب النوع">
+        <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">الكل (18)</button>
+        <button type="button" class="filter-tab" data-filter="presentation" aria-pressed="false">عروض تقديمية (3)</button>
+        <button type="button" class="filter-tab" data-filter="interactive" aria-pressed="false">تطبيقات وألعاب HTML (4)</button>
+        <button type="button" class="filter-tab" data-filter="visual" aria-pressed="false">صور ومخططات (5)</button>
+        <button type="button" class="filter-tab" data-filter="video" aria-pressed="false">فيديوهات (6)</button>
+      </div>
+
+      <!-- حاوية بطاقات العناصر المستقلة -->
+      <div class="items-grid" id="driveItemsGrid"></div>
+
+      <!-- بانر جانبي بصري مجاني مع شرح المنهجية -->
+      <section id="methodology" class="editorial-band project-reveal">
+        <img
+          src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=80"
+          alt="شاشة برمجة وأدوات تطوير تطبيقات الويب والذكاء الاصطناعي"
+          loading="lazy"
+        />
+        <div class="editorial-band-body">
+          <h3>منهجية عرض مبسّطة ومنظمة</h3>
+          <p>
+            يجمع هذا المعرض بين الشرح الواضح لمفاهيم الذكاء الاصطناعي وتقنياته، والنماذج التفاعلية المصممة للعرض والتدريب، مع الحفاظ على واجهة خفيفة وسريعة الاستجابة لمختلف الشاشات.
+          </p>
+          <a
+            href="https://drive.google.com/drive/folders/1Lue4u8zDixCOUub2C9ZNbtSDpTREWmXx?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-solid"
+          >
+            الانتقال إلى المجلد المرفق
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- التذييل -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>مالك طحينه</strong> — معرض أعمال تطبيقات الذكاء الاصطناعي
+      </div>
+      <div>
+        <a
+          href="https://drive.google.com/drive/folders/1Lue4u8zDixCOUub2C9ZNbtSDpTREWmXx?usp=drive_link"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-ghost"
+        >
+          رابط مجلد الأعمال على Google Drive
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const DRIVE_ITEMS = [
+      {
+        title: "slides-bc6743dd.pptx",
+        typeLabel: "عرض تقديمي (.pptx)",
+        category: "presentation",
+        description: "عرض تقديمي يشرح مفهوم الذكاء الاصطناعي وتاريخه، وأساليب تعلّم الآلة، والتقنيات الحديثة، وخطوات بناء النموذج، وتطبيقاته اليومية وتحدياته.",
+        url: "https://drive.google.com/file/d/1DBO-2uUrp88qWiUVrH9bBaciPhgEBIVS/view?usp=drivesdk"
+      },
+      {
+        title: "الذكاء الاصطناعي المفهوم والتقنيات.pptx",
+        typeLabel: "عرض تقديمي تفاعلي (.pptx)",
+        category: "presentation",
+        description: "عرض تدريبي تفاعلي مقسّم إلى محطات تشمل المفهوم، القصة التاريخية، الفرق بين AI و ML و DL و GenAI، الاستخدام المسؤول، وأسئلة تفاعلية.",
+        url: "https://drive.google.com/file/d/1ETDknoMu4OJ4zqObRgzzTNK6hOar2oFt/view?usp=drivesdk"
+      },
+      {
+        title: "عرض_الذكاء_الاصطناعي_محاذاة_مصححة (1).pptx",
+        typeLabel: "عرض تقديمي للشباب (.pptx)",
+        category: "presentation",
+        description: "عرض تقديمي موجه للشباب يركّز على أساسيات الذكاء الاصطناعي، أهميته، مجالات استخدامه، مستقبل العمل، ومبادئ الاستخدام الآمن والمسؤول.",
+        url: "https://drive.google.com/file/d/1raf94TYs0ioSyRToIghTpRjsV3ruNWT5/view?usp=drivesdk"
+      },
+      {
+        title: "عبيدة لعبة البطاقات المتشابهة (1).html",
+        typeLabel: "تطبيق ويب (.html)",
+        category: "interactive",
+        description: "لعبة ذاكرة وتطابق بطاقات عربية تعمل في المتصفح للاعب واحد أو لاعبين مع دعم الوضع الداكن والفاتح وخيار كشف البطاقات قبل البدء.",
+        url: "https://drive.google.com/file/d/1ebCNlY7Wt3EzUkJLSE6a7dLS3LnqU85W/view?usp=drivesdk"
+      },
+      {
+        title: "ارقام على البطاقات - لعبة من جهازي لشخصين 2.html",
+        typeLabel: "تطبيق ويب (.html)",
+        category: "interactive",
+        description: "لعبة قلب بطاقات متشابهة مرقّمة على الظهر ومصممة للعب الجماعي أو الثنائي مع مؤثرات بصرية وتتبّع للنقاط.",
+        url: "https://drive.google.com/file/d/1A8nKOS3MmleCprrDEjUtrR2Ld3ZcQqVj/view?usp=drivesdk"
+      },
+      {
+        title: "index.html (لعبة البطاقات المتشابهة - غرف ولعب)",
+        typeLabel: "تطبيق ويب (.html)",
+        category: "interactive",
+        description: "نسخة تفاعلية من لعبة البطاقات المتشابهة تدعم اللعب الفردي أو إنشاء غرف برمز دعوة ومستويات متعددة لعدد البطاقات.",
+        url: "https://drive.google.com/file/d/1zQiJH9Iig39bOQf2en6tdR08iTkfg7V5/view?usp=drivesdk"
+      },
+      {
+        title: "على البطقات اشارة استفهام - لعبة من جهازي لشخصين.html",
+        typeLabel: "تطبيق ويب (.html)",
+        category: "interactive",
+        description: "لعبة بطاقات متشابهة بعلامات استفهام على ظهر البطاقة تدعم اللعب الفردي أو لشخصين مع مستويات صعوبة مختلفة.",
+        url: "https://drive.google.com/file/d/1o3t4wQiKH42a-rRbxsMNqlmsiKaPrrBc/view?usp=drivesdk"
+      },
+      {
+        title: "NotebookLM Mind Map.png",
+        typeLabel: "مخطط ذهني (.png)",
+        category: "visual",
+        description: "مخطط ذهني يلخّص محاور الذكاء الاصطناعي والذكاء التوليدي والتطبيقات اليومية والقيود والاستخدام المسؤول ودراسات الحالة.",
+        url: "https://drive.google.com/file/d/1RWNIwnym19gLZCJoCt_RdtpqYezF0uXD/view?usp=drivesdk"
+      },
+      {
+        title: "Gemini_Generated_Image_xwhbwkxwhbwkxwhb.jpeg",
+        typeLabel: "مخطط توضيحي (.jpeg)",
+        category: "visual",
+        description: "رسم توضيحي بمنظور تفكيكي يبيّن مكونات جهاز تواصل تفاعلي صوتي مساعد للطلاب ذوي الإعاقة النطقية.",
+        url: "https://drive.google.com/file/d/1hJSDfKf0YCQKlm8pFoaPB9DAZrWQKDSV/view?usp=drivesdk"
+      },
+      {
+        title: "Gemini_Generated_Image_lbid3tlbid3tlbid.jpeg",
+        typeLabel: "تصميم عرض جهاز (.jpeg)",
+        category: "visual",
+        description: "بطاقة تصميمية تعرض مواصفات لابتوب Lenovo ThinkPad E470 وحالته وسعره بأسلوب منسّق للعرض.",
+        url: "https://drive.google.com/file/d/1jGy5tPyEI6kJiRQVeHBEukLpcE7_e8E5/view?usp=drivesdk"
+      },
+      {
+        title: "Twilight Cityscape with Ancient Arch and Mosque.png",
+        typeLabel: "عمل بصري (.png)",
+        category: "visual",
+        description: "مشهد بصري في وقت الغسق يجمع بين قوس أثري ومسجد في أجواء معمارية هادئة.",
+        url: "https://drive.google.com/file/d/1Jg5bV-FhnR5VqTL5BVdwP1IiG5M4_C2p/view?usp=drivesdk"
+      },
+      {
+        title: "Cozy Blue and Beige Study Bedroom.png",
+        typeLabel: "تصميم مشهد (.png)",
+        category: "visual",
+        description: "تصميم بصري لغرفة دراسة مريحة بألوان زرقاء وبيج متناسقة.",
+        url: "https://drive.google.com/file/d/1jXx7k9poZS0UFRC7U5GqZ8X6jl-yntcZ/view?usp=drivesdk"
+      },
+      {
+        title: "Untitled video.mp4",
+        typeLabel: "فيديو (.mp4)",
+        category: "video",
+        description: "مقطع فيديو محفوظ ضمن مجلد الأعمال الرقمية والمرئية.",
+        url: "https://drive.google.com/file/d/1gceM13j_mAB7s0OeAoX3eRhwA0B6CnHH/view?usp=drivesdk"
+      },
+      {
+        title: "المرجع-clip-1_20567aa4.mp4",
+        typeLabel: "فيديو مرجعي (.mp4)",
+        category: "video",
+        description: "مقطع فيديو مرجعي قصير ضمن سلسلة المواد المرئية في المجلد.",
+        url: "https://drive.google.com/file/d/1KMkeTwUL0HAg-Wqtm7JV-_9wjLxcBjrn/view?usp=drivesdk"
+      },
+      {
+        title: "تصميم بدون عنوان (6).mp4",
+        typeLabel: "فيديو تصميم (.mp4)",
+        category: "video",
+        description: "مقطع فيديو مصمّم ضمن مواد العرض المرئية والحركية.",
+        url: "https://drive.google.com/file/d/1hGuxnewtTFYmTyD6sIYZpDEDf_wPmtCx/view?usp=drivesdk"
+      },
+      {
+        title: "b_أرفق_صورتي_«قبل»_و«ب.mp4",
+        typeLabel: "فيديو مقارنة (.mp4)",
+        category: "video",
+        description: "مقطع فيديو يستعرض مقارنة بصرية بأسلوب «قبل وبعد».",
+        url: "https://drive.google.com/file/d/1-Z4iCRwIzmp1R-V_k_iC5JYxyI8zMDlX/view?usp=drivesdk"
+      },
+      {
+        title: "تصميم بدون عنوان (5).mp4",
+        typeLabel: "فيديو تصميم (.mp4)",
+        category: "video",
+        description: "مقطع فيديو إضافي ضمن مجموعة التصاميم المرئية في المجلد.",
+        url: "https://drive.google.com/file/d/1MR2M6w85lX_ZThFd5ytUOdfXd8TQyBQu/view?usp=drivesdk"
+      },
+      {
+        title: "PixVerse_V6_Image_Text_360P_اريد_منك_فيديو_اعل.mp4",
+        typeLabel: "فيديو مولّد (.mp4)",
+        category: "video",
+        description: "مقطع فيديو قصير مولّد عبر أداة PixVerse من نص وصورة لأغراض العرض والإعلان.",
+        url: "https://drive.google.com/file/d/1eIEJvEfOhD7fFyDYMZDMDUagEWK3MCWg/view?usp=drivesdk"
+      }
+    ];
+
+    const gridEl = document.getElementById("driveItemsGrid");
+    const filterButtons = document.querySelectorAll(".filter-tab");
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const themeLabelEl = document.getElementById("themeLabel");
+    const htmlEl = document.documentElement;
+
+    function applyTheme(theme) {
+      htmlEl.setAttribute("data-theme", theme);
+      themeLabelEl.textContent = theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن";
+      try {
+        localStorage.setItem("portfolio_theme", theme);
+      } catch (_) {}
+    }
+
+    (function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem("portfolio_theme");
+      } catch (_) {}
+      if (saved === "dark" || saved === "light") {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        applyTheme("dark");
+      } else {
+        applyTheme("light");
+      }
+    })();
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = htmlEl.getAttribute("data-theme");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    function renderDriveItems(filter = "all") {
+      const filtered = filter === "all"
+        ? DRIVE_ITEMS
+        : DRIVE_ITEMS.filter((item) => item.category === filter);
+
+      gridEl.innerHTML = filtered
+        .map((item, idx) => {
+          const num = String(idx + 1).padStart(2, "0");
+          return `
+            <article class="item-card project-reveal">
+              <div>
+                <div class="item-top">
+                  <span class="item-index font-en">#${num}</span>
+                  <span class="item-badge">${item.typeLabel}</span>
+                </div>
+                <h3 class="item-title" style="margin-top: 12px;">${item.title}</h3>
+              </div>
+
+              <p class="item-summary">${item.description}</p>
+
+              <div class="item-footer">
+                <span>ملف مستقل من المجلد</span>
+                <a
+                  href="${item.url}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-ghost"
+                >
+                  فتح العنصر ←
+                </a>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      bindCursorHoverEvents();
+      runScrollReveals();
+    }
+
+    function runScrollReveals() {
+      if (typeof gsap === "undefined") return;
+      const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (prefersReduced) return;
+
+      if (typeof ScrollTrigger !== "undefined") {
+        gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.getAll().forEach((st) => st.kill());
+      }
+
+      gsap.fromTo(
+        ".project-reveal",
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: typeof ScrollTrigger !== "undefined" ? {
+            trigger: "#drive-items",
+            start: "top 85%",
+            once: true
+          } : undefined
+        }
+      );
+    }
+
+    // تأثير ظهور عناصر Hero بشكل متتابع ومتدرج
+    window.addEventListener("DOMContentLoaded", () => {
+      renderDriveItems("all");
+
+      if (typeof gsap !== "undefined") {
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!prefersReduced) {
+          gsap.from(".hero-stagger", {
+            y: 22,
+            opacity: 0,
+            duration: 0.72,
+            stagger: 0.1,
+            ease: "power3.out",
+            clearProps: "transform"
+          });
+        }
+      }
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+        renderDriveItems(btn.dataset.filter);
+      });
+    });
+
+    // مؤشر الماوس المخصص
+    const cursorDot = document.getElementById("cursorDot");
+    const cursorRing = document.getElementById("cursorRing");
+
+    function bindCursorHoverEvents() {
+      if (!cursorRing) return;
+      const interactives = document.querySelectorAll("a, button");
+      interactives.forEach((el) => {
+        el.addEventListener("mouseenter", () => cursorRing.classList.add("is-hovering"));
+        el.addEventListener("mouseleave", () => cursorRing.classList.remove("is-hovering"));
+      });
+    }
+
+    if (
+      window.matchMedia("(pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      cursorDot &&
+      cursorRing
+    ) {
+      let mouseX = window.innerWidth / 2;
+      let mouseY = window.innerHeight / 2;
+      let ringX = mouseX;
+      let ringY = mouseY;
+
+      window.addEventListener("mousemove", (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        cursorDot.style.opacity = "1";
+        cursorRing.style.opacity = "1";
+        cursorDot.style.left = `${mouseX}px`;
+        cursorDot.style.top = `${mouseY}px`;
+      });
+
+      window.addEventListener("mouseleave", () => {
+        cursorDot.style.opacity = "0";
+        cursorRing.style.opacity = "0";
+      });
+
+      function animateRing() {
+        ringX += (mouseX - ringX) * 0.16;
+        ringY += (mouseY - ringY) * 0.16;
+        cursorRing.style.left = `${ringX}px`;
+        cursorRing.style.top = `${ringY}px`;
+        requestAnimationFrame(animateRing);
+      }
+      animateRing();
+      bindCursorHoverEvents();
+    } else {
+      document.body.classList.remove("has-custom-cursor");
+    }
+  </script>
+</body>
+</html>
